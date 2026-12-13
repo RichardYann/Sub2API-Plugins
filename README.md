@@ -125,6 +125,15 @@ python3 scripts/build.py
 UPSTREAM_TAG=v0.2.27 python3 scripts/build.py
 ```
 
+默认会应用 Codex 和额度插件。也可以通过 `SUB2API_PLUGINS` 按名称选择插件，名称使用 `.gitmodules` 中的子模块名称，多个名称用逗号或空格分隔：
+
+```sh
+SUB2API_PLUGINS=codex-candy-eval,sub2api-quota-extension \\
+  UPSTREAM_TAG=v0.2.27 python3 scripts/build.py
+```
+
+Actions 的 **Run workflow** 页面提供同名的 `plugins` 输入框。默认值是 `codex-candy-eval,sub2api-quota-extension`。留空时工作流仍使用这两个插件。当前可选名称包括 `codex-candy-eval`、`sub2api-quota-extension`、`sub2api-gemini-signature-rectifier`、`sub2api-gemini-decisions` 和 `sub2api-plugin-template`。模板没有实际补丁，选择它不会改变上游源码。
+
 产物位于：
 
 ```text
