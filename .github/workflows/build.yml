@@ -13,7 +13,7 @@ on:
       plugins:
         description: Comma-separated plugin submodule names. Defaults to Codex and quota plugins.
         required: false
-        default: codex-candy-eval,sub2api-quota-extension
+        default: codex-candy-eval
         type: string
       linux_amd64:
         description: Build Linux x86_64
@@ -90,7 +90,7 @@ jobs:
         env:
           SUB2API_BUILD_STAGE: source
           UPSTREAM_TAG: ${{ inputs.upstream_tag }}
-          SUB2API_PLUGINS: ${{ github.event_name == 'workflow_dispatch' && inputs.plugins || 'codex-candy-eval,sub2api-quota-extension' }}
+          SUB2API_PLUGINS: ${{ github.event_name == 'workflow_dispatch' && inputs.plugins || 'codex-candy-eval' }}
           LINUX_AMD64: ${{ github.event_name != 'workflow_dispatch' || inputs.linux_amd64 }}
           LINUX_ARM64: ${{ github.event_name != 'workflow_dispatch' || inputs.linux_arm64 }}
           DARWIN_AMD64: ${{ github.event_name != 'workflow_dispatch' || inputs.darwin_amd64 }}
@@ -123,7 +123,7 @@ jobs:
           SUB2API_BUILD_STAGE: resume
           UPSTREAM_TAG: ${{ steps.source.outputs.tag }}
           SUB2API_BUILD_PLATFORMS: ${{ steps.source.outputs.platforms }}
-          SUB2API_PLUGINS: ${{ github.event_name == 'workflow_dispatch' && inputs.plugins || 'codex-candy-eval,sub2api-quota-extension' }}
+          SUB2API_PLUGINS: ${{ github.event_name == 'workflow_dispatch' && inputs.plugins || 'codex-candy-eval' }}
         run: python3 scripts/build.py
       - name: Upload artifacts
         uses: actions/github-script@v9.0.0
