@@ -22,6 +22,17 @@ TARGETS = (("linux", "amd64"), ("linux", "arm64"), ("darwin", "amd64"), ("darwin
 PTERM = "github.com/pterm/pterm@v0.12.84"
 
 
+def selected_plugin_names():
+    """Return the requested plugin submodule names, or None for all plugins."""
+    raw = os.environ.get("SUB2API_PLUGINS", "").strip()
+    if not raw or raw.lower() == "all":
+        return None
+    names = {name for name in re.split(r"[,\s]+", raw) if name}
+    if not names:
+        raise RuntimeError("SUB2API_PLUGINS must contain at least one plugin name.")
+    return names
+
+
 def resolve_upstream_tag():
     tag = os.environ.get("UPSTREAM_TAG", "").strip()
     if not tag:
@@ -64,11 +75,19 @@ def discover_plugins(root):
     if result.returncode not in (0, 1):
         raise RuntimeError(result.stderr.strip())
     paths = [entry.split("\n", 1)[1] for entry in result.stdout.split("\0") if entry]
-    plugins = sorted(path for path in paths if PurePosixPath(path).parts[0] == "plugins")
-    for path in plugins:
+    plugin_paths = sorted(path for path in paths if PurePosixPath(path).parts[0] == "plugins")
+    all_plugins = [root / path for path in plugin_paths]
+    for path in plugin_paths:
         if not (root / path / ".git").exists():
             raise RuntimeError(f"Uninitialized submodule {path}. Run: git submodule update --init --recursive -- {path}")
-    return [root / path for path in plugins if any((root / path / "patches").glob("*.patch"))]
+    requested = selected_plugin_names()
+    if requested is not None:
+        available = {plugin.name for plugin in all_plugins}
+        unknown = sorted(requested - available)
+        if unknown:
+            raise RuntimeError(f"Unknown plugin(s): {unknown}. Available plugins: {sorted(available)}")
+        all_plugins = [plugin for plugin in all_plugins if plugin.name in requested]
+    return [plugin for plugin in all_plugins if any((plugin / "patches").glob("*.patch"))]
 
 
 def apply_patches(tree, plugins):
